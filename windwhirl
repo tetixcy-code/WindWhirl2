@@ -1,0 +1,217 @@
+whirlwind-store/
+├─ public/
+│   ├─ index.html
+│   └─ favicon.ico  
+├─ src/
+│   ├─ index.jsx
+│   ├─ index.css
+│   ├─ App.jsx
+│   └─ components/
+│       └─ ui/
+│           ├─ Card.jsx
+│           └─ Button.jsx  
+├─ package.json  
+├─ README.md  
+└─ .gitignore  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whirlwind Fans</title>
+</head>
+<body>
+  <div id="root"></div>
+</body>
+</html>
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import "./index.css";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+import React, { useState } from "react";
+import { Card, CardContent } from "./components/ui/Card";
+import { Button } from "./components/ui/Button";
+import { ShoppingCart, Sun, Moon, User } from "lucide-react";
+import { motion } from "framer-motion";
+import { HashRouter as Router, Routes, Route, Link } from "react-router-dom";
+
+const products = {
+  "Standing Fans": [
+    { name: "Whirlwind Pro Stand", price: 89, desc: "High-velocity eco-efficient cooling.", img: "https://via.placeholder.com/300" },
+    { name: "EcoBreeze Stand", price: 75, desc: "Made from recycled materials.", img: "https://via.placeholder.com/300" }
+  ],
+  "Desk Fans": [
+    { name: "Whirlwind Mini Desk", price: 35, desc: "Compact, quiet, energy-saving.", img: "https://via.placeholder.com/300" },
+    { name: "SilentAir Desk", price: 42, desc: "Ultra-quiet fan for focused work.", img: "https://via.placeholder.com/300" }
+  ],
+  "Portable Fans": [
+    { name: "Whirlwind Go", price: 29, desc: "USB rechargeable eco-power.", img: "https://via.placeholder.com/300" },
+    { name: "FlexiCool", price: 39, desc: "Foldable, travel-friendly.", img: "https://via.placeholder.com/300" }
+  ],
+  "Smart Remote Control Fans": [
+    { name: "SmartWind Remote", price: 110, desc: "Smart home compatible.", img: "https://via.placeholder.com/300" },
+    { name: "AutoBreeze Smart", price: 129, desc: "Voice controlled airflow.", img: "https://via.placeholder.com/300" }
+  ],
+  "Industrial Fans": [
+    { name: "MegaForce Industrial", price: 199, desc: "Heavy-duty eco-cooling.", img: "https://via.placeholder.com/300" },
+    { name: "TurboPro Industrial", price: 249, desc: "Warehouse-grade airflow.", img: "https://via.placeholder.com/300" }
+  ]
+};
+
+export default function App() {
+  const [cart, setCart] = useState([]);
+  const [shipping, setShipping] = useState(5);
+  const [dark, setDark] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [user, setUser] = useState(null);
+
+  const addToCart = (product) => setCart([...cart, product]);
+  const total = cart.reduce((sum, item) => sum + item.price, 0) + shipping;
+  const theme = dark ? "bg-gray-900 text-white" : "bg-white text-black";
+
+  return (
+    <Router>
+      <div className={`min-h-screen flex flex-col ${theme} transition-all`}>
+        <nav className="w-full bg-green-700 text-white p-4 flex justify-between items-center shadow-md">
+          <Link to="/" className="text-2xl font-bold">Whirlwind Fans</Link>
+          <div className="flex items-center space-x-4">
+            <Link to="/store"><Button variant="secondary" className="text-green-700 bg-white">Store</Button></Link>
+            <Link to="/eco"><Button variant="secondary" className="text-green-700 bg-white">Eco Mission</Button></Link>
+            <Link to="/login" className="flex items-center space-x-1"><User /><span>{user || "Login"}</span></Link>
+            <Link to="/cart" className="flex items-center space-x-1"><ShoppingCart /><span>{cart.length}</span></Link>
+            <button onClick={() => setDark(!dark)}>{dark ? <Sun /> : <Moon />}</button>
+          </div>
+        </nav>
+
+        <Routes>
+          <Route path="/" element={
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-10 text-center">
+              <h2 className="text-5xl font-bold mb-4">Eco-Friendly Cooling for a Greener Planet</h2>
+              <p className="text-xl max-w-2xl mx-auto">Whirlwind Fans deliver powerful airflow using sustainable materials and low-energy technology.</p>
+              <Link to="/store"><Button className="mt-6 bg-green-700">Shop Now</Button></Link>
+            </motion.div>
+          }/>
+
+          <Route path="/login" element={
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-10 max-w-md mx-auto space-y-4">
+              <h2 className="text-4xl font-bold">Login</h2>
+              <input placeholder="Username" className="border p-2 rounded w-full"/>
+              <Button className="bg-green-700 w-full" onClick={() => setUser("Customer")}>Login</Button>
+            </motion.div>
+          }/>
+
+          <Route path="/eco" element={
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-10 max-w-3xl mx-auto space-y-4">
+              <h2 className="text-4xl font-bold">Our Eco Mission</h2>
+              <ul className="list-disc ml-6 space-y-2">
+                <li>60% recycled materials</li>
+                <li>Low-power motors</li>
+                <li>Eco-safe packaging</li>
+                <li>Green shipping initiative</li>
+              </ul>
+            </motion.div>
+          }/>
+
+          <Route path="/store" element={
+            <div className="p-6 flex-1">
+              <input placeholder="Search fans..." className="border p-2 rounded w-full mb-6" onChange={(e) => setFilter(e.target.value.toLowerCase())}/>
+              {Object.entries(products).map(([category, items]) => (
+                <section key={category} className="mb-8">
+                  <h2 className="text-3xl font-semibold">{category}</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {items.filter(p => p.name.toLowerCase().includes(filter)).map((product, i) => (
+                      <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                        <Card className="rounded-2xl shadow-md p-4">
+                          <CardContent className="mt-3">
+                            <img src={product.img} alt={product.name} className="rounded-xl w-full h-40 object-cover"/>
+                            <h3 className="text-xl font-bold">{product.name}</h3>
+                            <p>{product.desc}</p>
+                            <p className="text-lg font-semibold">${product.price}</p>
+                            <Button className="rounded-xl w-full bg-green-700" onClick={() => addToCart(product)}>Add to Cart</Button>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          }/>
+
+          <Route path="/cart" element={
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 max-w-3xl mx-auto space-y-4">
+              <h2 className="text-3xl font-bold">Your Cart</h2>
+              {cart.length === 0 ? <p>Your cart is empty.</p> : cart.map((item, i) => <p key={i}>{item.name} - ${item.price}</p>)}
+              <select className="border p-2 rounded" onChange={(e) => setShipping(Number(e.target.value))}>
+                <option value={5}>Local - $5</option>
+                <option value={24}>Regional - $24</option>
+                <option value={35}>International - $35</option>
+              </select>
+              <h2 className="text-xl font-bold">Total: ${total}</h2>
+              <Link to="/checkout"><Button className="bg-green-700">Checkout</Button></Link>
+            </motion.div>
+          }/>
+
+          <Route path="/checkout" element={
+            <motion.div className="p-10 max-w-md mx-auto text-center">
+              <h2 className="text-4xl font-bold mb-4">Order Confirmed!</h2>
+              <p>Thank you for shopping with Whirlwind Fans. Your eco-friendly products are on their way!</p>
+              <Link to="/store"><Button className="mt-6 bg-green-700">Continue Shopping</Button></Link>
+            </motion.div>
+          }/>
+        </Routes>
+      </div>
+    </Router>
+  );
+}
+import React from "react";
+
+export function Card({ children, className }) {
+  return <div className={className}>{children}</div>;
+}
+
+export function CardContent({ children, className }) {
+  return <div className={className}>{children}</div>;
+}
+import React from "react";
+
+export function Button({ children, className, onClick }) {
+  return <button onClick={onClick} className={`px-4 py-2 rounded ${className || ""}`}>{children}</button>;
+}
+{
+  "name": "whirlwind-store",
+  "version": "1.0.0",
+  "private": true,
+  "homepage": "https://YOUR_USERNAME.github.io/whirlwind-store",
+  "dependencies": {
+    "framer-motion": "^10.12.16",
+    "lucide-react": "^0.278.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.14.2"
+  },
+  "devDependencies": {
+    "gh-pages": "^5.0.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "deploy": "gh-pages -d build"
+  }
+}
+# Whirlwind Store
+Eco‑friendly fans e-commerce website.
+
+## Deployment
+- Build the app: `npm run build`  
+- Deploy to GitHub Pages: `npm run deploy`
+node_modules/
+build/
+.env
